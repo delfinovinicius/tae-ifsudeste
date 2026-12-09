@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Banco TAE IF Sudeste MG</title>
+<meta name="description" content="Questões reais de provas de Técnico em Assuntos Educacionais (Access, AOCP, Ifes, IFRJ, IFF) com gabarito oficial, comentários, leis e vídeos.">
+<style>
+:root{
+  --bg:#f6f5f1; --panel:#ffffff; --ink:#1d1f23; --muted:#5d636e; --line:#e2dfd7;
+  --brand:#1f5f8b; --brand-ink:#ffffff; --ok:#1e7a46; --ok-bg:#e5f4ea; --bad:#b3261e; --bad-bg:#fbe9e7;
+  --warn:#8a5a00; --warn-bg:#fff3d6; --chip:#eef2f6;
+  --LP:#6b4fa3; --LEG:#1f5f8b; --ESP:#1e7a46; --FORA:#7a7a7a;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#15171a; --panel:#1e2125; --ink:#e9e7e2; --muted:#a2a7b0; --line:#30343a;
+  --brand:#6aa9d6; --brand-ink:#0d1114; --ok:#6fcf97; --ok-bg:#17301f; --bad:#ff8a80; --bad-bg:#3a1c1a;
+  --warn:#f2c46d; --warn-bg:#332812; --chip:#272b31;
+  --LP:#b39ddb; --LEG:#6aa9d6; --ESP:#6fcf97; --FORA:#9e9e9e; }}
+:root[data-theme="dark"]{
+  --bg:#15171a; --panel:#1e2125; --ink:#e9e7e2; --muted:#a2a7b0; --line:#30343a;
+  --brand:#6aa9d6; --brand-ink:#0d1114; --ok:#6fcf97; --ok-bg:#17301f; --bad:#ff8a80; --bad-bg:#3a1c1a;
+  --warn:#f2c46d; --warn-bg:#332812; --chip:#272b31;
+  --LP:#b39ddb; --LEG:#6aa9d6; --ESP:#6fcf97; --FORA:#9e9e9e; }
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--brand)}
+header{background:var(--panel);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.wrap{max-width:880px;margin:0 auto;padding:0 16px}
+.top{display:flex;align-items:center;gap:12px;padding:12px 0 6px;flex-wrap:wrap}
+.top h1{font-size:1.05rem;margin:0;flex:1;min-width:200px}
+.top h1 small{display:block;font-weight:400;color:var(--muted);font-size:.8rem}
+nav{display:flex;gap:4px;overflow-x:auto;padding-bottom:8px}
+nav button{border:0;background:none;color:var(--muted);padding:6px 12px;border-radius:8px;font:inherit;font-size:.92rem;cursor:pointer;white-space:nowrap}
+nav button.on{background:var(--chip);color:var(--ink);font-weight:600}
+.iconbtn{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;padding:4px 10px;cursor:pointer;font:inherit;font-size:.85rem}
+main{padding:16px 0 64px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px}
+.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+label.f{display:flex;flex-direction:column;font-size:.78rem;color:var(--muted);gap:3px}
+select,input[type=search],textarea{font:inherit;font-size:.92rem;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 8px;width:100%}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{border:1px solid var(--line);background:var(--chip);color:var(--ink);border-radius:999px;padding:4px 11px;font-size:.84rem;cursor:pointer}
+.chip.on{background:var(--brand);color:var(--brand-ink);border-color:var(--brand)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.count{color:var(--muted);font-size:.88rem}
+.q-meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:.8rem;color:var(--muted)}
+.badge{display:inline-block;border-radius:6px;padding:1px 8px;font-size:.75rem;font-weight:600;color:#fff}
+.badge.LP{background:var(--LP)}.badge.LEG{background:var(--LEG)}.badge.ESP{background:var(--ESP)}.badge.FORA{background:var(--FORA)}
+:root[data-theme="dark"] .badge, :root:not([data-theme="light"]) .badge{color:#fff}
+.q-topic{font-size:1.15rem;font-weight:650;margin:8px 0 4px;line-height:1.35}
+.q-hint{font-size:.86rem;color:var(--muted);margin:0 0 12px}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:9px;padding:7px 12px;font:inherit;font-size:.9rem;cursor:pointer;text-decoration:none}
+.btn.primary{background:var(--brand);color:var(--brand-ink);border-color:var(--brand)}
+.answers{display:flex;gap:8px;flex-wrap:wrap}
+.ans{min-width:52px;height:48px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:1.1rem;font-weight:700;cursor:pointer}
+.ans.wide{min-width:100px;font-size:.95rem}
+.ans.sel-ok{border-color:var(--ok);background:var(--ok-bg);color:var(--ok)}
+.ans.sel-bad{border-color:var(--bad);background:var(--bad-bg);color:var(--bad)}
+.ans.key{border-color:var(--ok)}
+.result{margin-top:14px;border-radius:10px;padding:12px 14px}
+.result.ok{background:var(--ok-bg)}.result.bad{background:var(--bad-bg)}.result.nul{background:var(--warn-bg)}
+.result h3{margin:0 0 6px;font-size:1rem}
+.result.ok h3{color:var(--ok)}.result.bad h3{color:var(--bad)}.result.nul h3{color:var(--warn)}
+.result p{margin:0}
+.study{margin-top:12px;border-top:1px dashed var(--line);padding-top:10px;font-size:.9rem}
+.study h4{margin:0 0 6px;font-size:.9rem}
+.study ul{margin:4px 0 0;padding-left:18px}
+.nav-q{display:flex;justify-content:space-between;gap:8px;margin-top:16px}
+.note{margin-top:12px}
+.note textarea{min-height:56px;resize:vertical}
+.warn{background:var(--warn-bg);color:var(--ink);border-radius:10px;padding:10px 12px;font-size:.88rem;margin-bottom:12px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.stat{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.stat b{display:block;font-size:1.4rem}
+.stat span{font-size:.8rem;color:var(--muted)}
+.bar{height:6px;background:var(--line);border-radius:6px;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--ok)}
+.topic h3{margin:0 0 4px;font-size:1.02rem}
+.topic p{margin:4px 0 8px;font-size:.92rem;color:var(--muted)}
+.topic ul{margin:4px 0 8px;padding-left:18px;font-size:.92rem}
+.topic .lab{font-size:.75rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin-top:8px}
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+th,td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:.78rem;color:var(--muted);font-weight:600}
+.hidden{display:none!important}
+.h3{margin:0 0 10px;font-size:1rem}
+.mini{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.84rem;color:var(--muted);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin-bottom:12px}
+.mini b{color:var(--ink)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px;vertical-align:middle}
+.proj .big{display:block;font-size:2.6rem;line-height:1.1;margin:2px 0}
+.proj .big small{font-size:1rem;color:var(--muted);font-weight:400}
+.gauge{position:relative;margin-top:10px}.gauge .bar{height:12px}
+.gauge .mark{position:absolute;left:60%;top:-4px;width:2px;height:20px;background:var(--ink)}
+.evo{display:flex;align-items:flex-end;gap:4px;height:120px;border-bottom:1px solid var(--line);padding-top:6px}
+.evo .col{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;min-width:10px}
+.evo .col i{display:block;width:100%;border-radius:4px 4px 0 0}
+.evo .col span{font-size:.65rem;color:var(--muted)}
+.tscroll{overflow-x:auto}
+td.num{white-space:nowrap}
+th.sect{font-size:.9rem;color:var(--ink);padding-top:14px;padding-left:8px}
+.btn.sm{padding:3px 8px;font-size:.78rem}
+.hero{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
+.hero .big{display:block;font-size:3rem;line-height:1;color:var(--brand)}
+.kpis{display:flex;gap:18px}.kpis div{text-align:center}.kpis b{display:block;font-size:1.4rem}.kpis span{font-size:.75rem;color:var(--muted)}
+ul.atn,ul.dts{margin:4px 0;padding-left:18px}ul.atn li,ul.dts li{margin:4px 0}
+.dt.passou{opacity:.55}.dt.agora b{color:var(--bad)}
+.wk p{margin:6px 0 10px}
+tr.cur td{background:var(--warn-bg)}
+.empty{color:var(--muted);text-align:center;padding:24px}
+@media (max-width:520px){ .q-topic{font-size:1.05rem} .ans{min-width:48px;height:46px} }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="top">
+      <h1>Banco de questões TAE<small>Técnico em Assuntos Educacionais · IF Sudeste MG (Access) · prova em 21/03/2027</small></h1>
+      <button class="iconbtn" id="themeBtn" title="Alternar tema">◐ Tema</button>
+    </div>
+    <nav id="tabs">
+      <button data-tab="inicio" class="on">Início</button>
+      <button data-tab="questoes">Questões</button>
+      <button data-tab="plano">Plano</button>
+      <button data-tab="temas">Temas, leis e vídeos</button>
+      <button data-tab="desempenho">Desempenho</button>
+      <button data-tab="provas">Provas e fontes</button>
+      <button data-tab="sobre">Edital e como usar</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- INÍCIO -->
+  <section id="tab-inicio"><div id="homeBox"></div></section>
+
+  <!-- PLANO -->
+  <section id="tab-plano" class="hidden">
+    <div class="panel"><p style="margin:0">Plano de 14 semanas, com 6 horas por semana. Os botões abrem as questões de cada item. Marque a semana quando terminar.</p></div>
+    <div class="panel tscroll" id="planBox"></div>
+  </section>
+
+  <!-- QUESTÕES -->
+  <section id="tab-questoes" class="hidden">
+    <div class="panel">
+      <div class="filters">
+        <label class="f">Prova<select id="fExam"><option value="">Todas as provas</option></select></label>
+        <label class="f">Banca<select id="fBanca"><option value="">Todas as bancas</option></select></label>
+        <label class="f">Tema<select id="fTopic"><option value="">Todos os temas</option></select></label>
+        <label class="f">Situação<select id="fStatus">
+          <option value="">Todas</option><option value="new">Não respondidas</option><option value="rev">Revisar hoje</option>
+          <option value="wrong">Que errei</option><option value="right">Que acertei</option><option value="star">Marcadas ★</option></select></label>
+        <label class="f">Buscar no tema<input type="search" id="fText" placeholder="ex.: LAI, Freire, crase"></label>
+      </div>
+      <div class="chips" id="fArea">
+        <button class="chip on" data-area="LP">Português</button>
+        <button class="chip on" data-area="LEG">Legislação</button>
+        <button class="chip on" data-area="ESP">Específicos</button>
+        <button class="chip" data-area="FORA">Fora do edital</button>
+      </div>
+      <div class="row" style="margin-top:10px;justify-content:space-between">
+        <span class="count" id="count"></span>
+        <span class="row">
+          <button class="btn" id="shuffleBtn">🔀 Embaralhar</button>
+          <button class="btn" id="orderBtn">↕ Ordem da prova</button>
+        </span>
+      </div>
+    </div>
+    <div class="mini" id="mini"></div>
+    <div id="qBox"></div>
+  </section>
+
+  <!-- TEMAS -->
+  <section id="tab-temas" class="hidden">
+    <div class="panel"><p style="margin:0">Os temas seguem o conteúdo programático do edital (Anexo II), item por item. Cada um tem a lei oficial (Planalto), materiais gratuitos e vídeos. Clique em <b>Treinar</b> para ver só as questões daquele tema.</p></div>
+    <div id="topicsBox"></div>
+  </section>
+
+  <!-- DESEMPENHO -->
+  <section id="tab-desempenho" class="hidden">
+    <div class="panel" id="projBox"></div>
+    <div class="panel"><h3 class="h3">Por parte da prova</h3><div class="stats" id="statsBox"></div></div>
+    <div class="panel"><h3 class="h3">Evolução</h3><div id="evoBox"></div></div>
+    <div class="panel"><h3 class="h3">Pontos fracos (abaixo de 60%)</h3><div id="weakBox"></div></div>
+    <div class="panel"><h3 class="h3">Por item do edital</h3><div class="tscroll"><table id="topicStats"></table></div></div>
+    <div class="panel"><h3 class="h3">Por prova</h3><div class="tscroll"><table id="examStats"></table></div></div>
+    <div class="panel">
+      <h3 class="h3">Seu progresso</h3>
+      <p class="count">O progresso fica salvo neste navegador. Para levar a outro aparelho, exporte aqui e importe lá.</p>
+      <div class="row">
+        <button class="btn" id="exportBtn">⬇ Exportar progresso</button>
+        <label class="btn">⬆ Importar<input type="file" id="importFile" accept="application/json" class="hidden"></label>
+        <button class="btn" id="resetBtn">Zerar tudo</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROVAS -->
+  <section id="tab-provas" class="hidden">
+    <div class="panel"><table id="examsTable"></table></div>
+  </section>
+
+  <!-- SOBRE -->
+  <section id="tab-sobre" class="hidden">
+    <div class="panel">
+      <h3 style="margin-top:0">A prova do IF Sudeste MG (Edital 10/2026)</h3>
+      <table>
+        <tr><th>Parte</th><th>Questões</th><th>Peso</th><th>Pontos</th></tr>
+        <tr><td>Língua Portuguesa</td><td>10</td><td>2</td><td>20</td></tr>
+        <tr><td>Legislação e Fundamentos da Administração Pública</td><td>20</td><td>1</td><td>20</td></tr>
+        <tr><td>Conhecimentos Específicos</td><td>30</td><td>2</td><td>60</td></tr>
+      </table>
+      <p>Para passar: 60 pontos e pelo menos 1 acerto em cada parte. Não há raciocínio lógico, informática, Lei 8.112, Lei 11.091 nem prova de títulos. Banca: Instituto Access. Prova em 21/03/2027, à tarde, em Juiz de Fora. Inscrições de 21/12/2026 a 04/02/2027 (isenção de 21 a 24/12).</p>
+      <p>A prova de TAE da UFFS 2026 (Access) tem exatamente a mesma estrutura: 10 de Português, 10 de Legislação e 30 de Específicos. Comece por ela.</p>
+    </div>
+    <div class="panel">
+      <h3 style="margin-top:0">Como usar</h3>
+      <ol>
+        <li>Abra o caderno oficial (botão <b>Caderno PDF</b>) e leia a questão com o número indicado. Deixe o PDF aberto em outra aba.</li>
+        <li>Marque sua resposta aqui. O site mostra o gabarito oficial definitivo e um comentário.</li>
+        <li>Depois do comentário aparecem a lei e os vídeos do tema, para revisar na hora.</li>
+        <li>Use <b>Situação → Que errei</b> para refazer só as erradas, e marque ★ as que quiser rever.</li>
+      </ol>
+      <p class="count">Os enunciados não são copiados aqui: ficam nos cadernos oficiais, publicados pelas bancas e por repositórios de provas. Os comentários foram escritos para este site e explicam a regra ou o conceito cobrado. Confira sempre o gabarito no link oficial em caso de dúvida.</p>
+      <p class="count">Gabaritos com várias versões (tipos de prova): escolha a versão do caderno na própria questão. Fica salva.</p>
+    </div>
+  </section>
+</main>
+
+<script src="data/topics.js"></script>
+<script src="data/exams.js"></script>
+<script src="data/atencao.js"></script>
+<script src="data/plano.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
