@@ -2,7 +2,12 @@
 "use strict";
 const EXAMS = window.EXAMS || [], QS = window.QUESTIONS || [], TOPICS = window.TOPICS || [];
 const EX = Object.fromEntries(EXAMS.map(e => [e.id, e]));
-const AREA_NAME = {LP:"Português", LEG:"Legislação", ESP:"Específicos", FORA:"Fora do edital"};
+const AREA_NAME = {LP:"Português", LEG:"Legislação", ESP:"Específicos", GP:"Gestão Pública (IFF)", FORA:"Fora do edital"};
+const IFF = window.IFF || {itens:[], datas:[]};
+// tópicos da área GP = itens do Anexo III do IFF (cargo 402)
+IFF.itens.forEach(it => TOPICS.push({id:"g"+it.n, area:"GP", item:String(it.n), title:it.t, re:/$^/, laws:it.laws||[], mats:[], videos:[]}));
+TOPICS.push({id:"g0", area:"GP", item:"", title:"Gestão pública: outros assuntos de administração", re:/./, laws:[], mats:[], videos:[]});
+const AREAS = ["LP","LEG","ESP","GP","FORA"];
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const norm = s => String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
@@ -10,7 +15,8 @@ const norm = s => String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerC
 // ---------- armazenamento seguro ----------
 const KEY = "tae-banco-v1";
 function load(){ try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch(e){ return {}; } }
-let S = Object.assign({ans:{}, star:{}, note:{}, ver:{}, theme:"", areas:["LP","LEG","ESP"]}, load());
+let S = Object.assign({ans:{}, star:{}, note:{}, ver:{}, theme:"", areas:["LP","LEG","ESP","GP"]}, load());
+if (!S.gpOn){ if(!S.areas.includes("GP")) S.areas.push("GP"); S.gpOn=1; }
 function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} }
 
 // ---------- tema ----------
@@ -23,13 +29,17 @@ $("#themeBtn").onclick = () => {
 
 // ---------- tema de cada questão ----------
 function topicOf(q){
+  if (q.area==="GP") return TOPICS.find(t=>t.id==="g"+(q.iff||0)) || TOPICS.find(t=>t.id==="g0");
   const txt = norm(q.topic);
   const cands = TOPICS.filter(t => t.area===q.area);
   const fb = cands.filter(t => t.re.source===".");
   return cands.filter(t => t.re.source!==".").find(t => t.re.test(txt)) || fb[0] || null;
 }
-const itemLabel = t => t.item ? `${AREA_NAME[t.area]}, item ${t.item}` : AREA_NAME[t.area];
+const itemLabel = t => t.item ? `${AREA_NAME[t.area]}, item ${t.item}${t.area==="GP"?" do Anexo III":""}` : AREA_NAME[t.area];
 QS.forEach((q,i) => { q.uid = q.exam+"#"+q.n; q.idx = i; const t = topicOf(q); q.tid = t ? t.id : ""; });
+// questões de legislação das provas antigas que também cobrem itens do Anexo III do IFF
+const LEG2IFF = {leg1:1, leg2:31, leg3:31, leg4:31, leg6b:20, leg6d:12};
+QS.forEach(q => { if (q.iff==null && LEG2IFF[q.tid]) q.iff = LEG2IFF[q.tid]; });
 
 // ---------- gabarito ----------
 function keyOf(q){
@@ -157,6 +167,7 @@ function showTab(id){
   if (id==="desempenho") renderStats();
   if (id==="inicio") renderHome();
   if (id==="plano") renderPlan();
+  if (id==="iff") renderIff();
   if (id==="questoes") refilter(true);
   scrollTo({top:0});
 }
@@ -191,7 +202,7 @@ function renderHome(){
   const wk = weekNow() || (Date.now()<new Date(PLANO[0].ini).getTime()? Object.assign({antes:true},PLANO[0]) : null);
   const T = id => TOPICS.find(t=>t.id===id);
   const today = dayStart(Date.now());
-  const datas = (window.DATAS||[]).map(x=>{ const ini=new Date(x.d+"T00:00:00").getTime(), fim=new Date((x.ate||x.d)+"T23:59:59").getTime();
+  const datas = (window.DATAS||[]).map(x=>Object.assign({},x,{t:"IF Sudeste: "+x.t})).concat(IFF.datas.map(x=>Object.assign({},x,{t:"IFF: "+x.t}))).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0).map(x=>{ const ini=new Date(x.d+"T00:00:00").getTime(), fim=new Date((x.ate||x.d)+"T23:59:59").getTime();
     const st = Date.now()>fim?"passou": Date.now()>=ini?"agora":"futuro"; const falta=Math.ceil((ini-today)/DAY);
     return `<li class="dt ${st}"><b>${fmt(x.d)}${x.ate?" a "+fmt(x.ate):""}</b> · ${esc(x.t)}<span class="count"> ${st==="agora"?"· ACONTECENDO AGORA":st==="futuro"?`· faltam ${falta} dia${falta>1?"s":""}`:"· encerrado"}</span><div class="count">${esc(x.obs||"")}</div></li>`; }).join("");
   // pontos de atenção do aluno
@@ -203,13 +214,14 @@ function renderHome(){
   weak.forEach(x=>att.push(`<a href="#" data-train4="${x.t.id}">${esc(x.t.title)}</a>: ${pct(x.o.ok,x.o.n)}% em ${x.o.n}`));
   never.forEach(t=>att.push(`Ainda não treinou: <a href="#" data-train4="${t.id}">${esc(t.title)}</a> (cai muito)`));
   if (due.length) att.push(`${due.length} questão(ões) errada(s) esperando revisão.`);
-  const wkHtml = wk ? `<div class="wk"><div class="count">${wk.antes?"Começa em "+fmt(wk.ini):`Semana ${wk.s} de 14 · ${fmt(wk.ini)} a ${fmt(wk.fim)}`}</div>
-      <p><b>Específicos (4 h):</b> ${esc(wk.esp)}<br><b>Legislação (2 h):</b> ${esc(wk.leg)}</p>
+  const wkHtml = wk ? `<div class="wk"><div class="count">${wk.antes?"Começa em "+fmt(wk.ini):`Semana ${wk.s} de ${PLANO.length} · ${fmt(wk.ini)} a ${fmt(wk.fim)}`}</div>
+      <p>${wk.iffOnly?`<b>Foco:</b> ${esc(wk.esp)}<br><b>Também:</b> ${esc(wk.leg)}`:`<b>Específicos (4 h):</b> ${esc(wk.esp)}<br><b>Legislação (2 h):</b> ${esc(wk.leg)}`}</p>
+      ${iffWeekHtml(wk.s)}
       <div class="row">${wk.itens.map(id=>{const t=T(id);const n=QS.filter(q=>q.tid===id).length;return t&&n?`<button class="btn sm" data-train4="${id}">${esc(t.title.split(":")[0].slice(0,42))} (${n})</button>`:"";}).join("")}
       ${wk.sim?`<button class="btn sm primary" data-sim="${wk.sim}">Fazer o simulado</button>`:""}</div></div>`
-    : `<p class="count">O plano de 14 semanas terminou. Use revisões e pontos fracos.</p>`;
+    : `<p class="count">O plano terminou. Use revisões e pontos fracos.</p>`;
   $("#homeBox").innerHTML = `
-    <div class="panel hero"><div><span class="count">Faltam</span><b class="big">${days>0?days:0}</b><span class="count">dias para a prova (21/03/2027)</span></div>
+    <div class="panel hero"><div><span class="count">Faltam</span><b class="big">${days>0?days:0}</b><span class="count">dias para a prova do IF Sudeste (21/03/2027)</span><span class="count" style="display:block;margin-top:4px">IFF: <b>${Math.max(0,Math.ceil((new Date(IFF.prova).getTime()-Date.now())/DAY))}</b> dias (04/04/2027)</span></div>
       <div class="kpis"><div><b>${g.n}</b><span>respondidas</span></div><div><b>${g.n?pct(g.ok,g.n)+"%":"–"}</b><span>acerto</span></div><div><b>${pj.cov?pj.nota:"–"}</b><span>nota projetada</span></div></div></div>
     <div class="panel"><h3 class="h3">Revisões de hoje</h3>${due.length?`<p>Você tem <b>${due.length}</b> questão(ões) para refazer hoje. Elas voltam depois de 1, 3, 7, 15 e 30 dias enquanto você acertar.</p><button class="btn primary" id="revBtn">Começar revisão</button>`:`<p class="count">Nada para revisar hoje. Questões que você errar voltam aqui no dia seguinte.</p>`}</div>
     <div class="panel"><h3 class="h3">Plano desta semana</h3>${wkHtml}</div>
@@ -223,25 +235,27 @@ function renderHome(){
   $("#icsBtn").onclick=downloadIcs;
   document.querySelectorAll("[data-train4]").forEach(b=>b.onclick=ev=>{ev.preventDefault();trainTopic(b.dataset.train4);});
   document.querySelectorAll("[data-sim]").forEach(b=>b.onclick=()=>startSim(b.dataset.sim));
+  document.querySelectorAll("#homeBox [data-iff]").forEach(b=>b.onclick=()=>trainIff(+b.dataset.iff));
 }
 function startSim(examId){
   sel.exam.value=examId; sel.topic.value=""; sel.banca.value=""; sel.status.value=""; sel.text.value="";
-  S.areas=["LP","LEG","ESP"]; document.querySelectorAll("#fArea .chip").forEach(c=>c.classList.toggle("on",S.areas.includes(c.dataset.area))); save();
+  S.areas=["LP","LEG","ESP","GP"]; document.querySelectorAll("#fArea .chip").forEach(c=>c.classList.toggle("on",S.areas.includes(c.dataset.area))); save();
   shuffled=false; showTab("questoes"); refilter();
 }
 
 // ---------- plano ----------
 function renderPlan(){
   S.done = S.done||{}; const cur = weekNow();
-  $("#planBox").innerHTML = `<table><tr><th></th><th>Semana</th><th>Específicos (4 h)</th><th>Legislação (2 h)</th></tr>`+
+  $("#planBox").innerHTML = `<table><tr><th></th><th>Semana</th><th>Específicos (4 h)</th><th>Legislação (2 h)</th><th>IFF (+1 h)</th></tr>`+
     PLANO.map(w=>{ const its=w.itens.filter(id=>QS.some(q=>q.tid===id)); const o=tally(q=>w.itens.includes(q.tid));
       return `<tr class="${cur&&cur.s===w.s?"cur":""}"><td><input type="checkbox" data-wk="${w.s}" ${S.done[w.s]?"checked":""} aria-label="Semana ${w.s} feita"></td>
       <td class="num"><b>${w.s}</b><br><span class="count">${fmt(w.ini)}–${fmt(w.fim)}</span></td>
-      <td>${esc(w.esp)}${w.sim?` <button class="btn sm primary" data-sim="${w.sim}">Simulado</button>`:""}</td><td>${esc(w.leg)}</td></tr>
-      ${its.length?`<tr class="${cur&&cur.s===w.s?"cur":""}"><td></td><td></td><td colspan="2"><div class="row">${its.map(id=>`<button class="btn sm" data-train5="${id}">${esc(TOPICS.find(t=>t.id===id).title.split(":")[0].slice(0,40))}</button>`).join("")}<span class="count">${o.n?`${pct(o.ok,o.n)}% em ${o.n}`:""}</span></div></td></tr>`:""}`; }).join("")+`</table>`;
+      <td>${esc(w.esp)}${w.sim?` <button class="btn sm primary" data-sim="${w.sim}">Simulado</button>`:""}</td><td>${esc(w.leg)}</td><td>${iffItemsOf(w.s).map(it=>`<a href="#" data-iffgo="${it.n}" title="${esc(it.t)}">${it.n}</a>`).join(", ")||(w.iffOnly?"tudo":"")}</td></tr>
+      ${its.length?`<tr class="${cur&&cur.s===w.s?"cur":""}"><td></td><td></td><td colspan="3"><div class="row">${its.map(id=>`<button class="btn sm" data-train5="${id}">${esc(TOPICS.find(t=>t.id===id).title.split(":")[0].slice(0,40))}</button>`).join("")}<span class="count">${o.n?`${pct(o.ok,o.n)}% em ${o.n}`:""}</span></div></td></tr>`:""}`; }).join("")+`</table>`;
   document.querySelectorAll("[data-wk]").forEach(c=>c.onchange=()=>{ if(c.checked) S.done[c.dataset.wk]=1; else delete S.done[c.dataset.wk]; save(); });
   document.querySelectorAll("[data-train5]").forEach(b=>b.onclick=()=>trainTopic(b.dataset.train5));
   document.querySelectorAll("#planBox [data-sim]").forEach(b=>b.onclick=()=>startSim(b.dataset.sim));
+  document.querySelectorAll("[data-iffgo]").forEach(a=>a.onclick=ev=>{ev.preventDefault();showTab("iff");const el=document.getElementById("iff-"+a.dataset.iffgo);if(el){el.scrollIntoView({block:"center"});el.classList.add("cur");}});
 }
 
 // ---------- agenda (.ics) ----------
@@ -253,15 +267,16 @@ function downloadIcs(){
     ...(alarmDays.flatMap(n=>["BEGIN:VALARM","ACTION:DISPLAY",`DESCRIPTION:${title}`,`TRIGGER:-P${n}D`,"END:VALARM"])),"END:VEVENT"];
   let L=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//tae-banco//PT","CALSCALE:GREGORIAN"];
   DATAS.forEach((x,i)=>{ L=L.concat(ev("data"+i, x.d, x.ate||x.d, "TAE IF Sudeste: "+x.t, x.obs||"", [1,3])); });
-  PLANO.forEach(w=>{ L=L.concat(ev("sem"+w.s, w.ini, w.ini, `Estudo TAE semana ${w.s}`, `Específicos: ${w.esp}. Legislação: ${w.leg}.`, [0])); });
+  IFF.datas.forEach((x,i)=>{ L=L.concat(ev("iff"+i, x.d, x.ate||x.d, "IFF Analista em Educação: "+x.t, x.obs||"", [1,3])); });
+  PLANO.forEach(w=>{ L=L.concat(ev("sem"+w.s, w.ini, w.ini, `Estudo TAE semana ${w.s}`, `Específicos: ${w.esp}. Legislação: ${w.leg}.${iffItemsOf(w.s).length?" IFF itens "+iffItemsOf(w.s).map(i=>i.n).join(", ")+".":""}`, [0])); });
   L.push("END:VCALENDAR");
-  const blob=new Blob([L.join("\r\n")],{type:"text/calendar"}); const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="concurso-tae-if-sudeste.ics"; a.click();
+  const blob=new Blob([L.join("\r\n")],{type:"text/calendar"}); const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="concursos-if-sudeste-e-iff.ics"; a.click();
 }
 
 // ---------- temas ----------
 function renderTopics(){
   const li = arr => arr.map(x=>`<li><a href="${esc(x.u)}" target="_blank" rel="noopener">${esc(x.t)}</a></li>`).join("");
-  $("#topicsBox").innerHTML = ["LP","LEG","ESP","FORA"].map(ar => `<h2 style="font-size:1rem;margin:18px 0 8px">${AREA_NAME[ar]}</h2>` +
+  $("#topicsBox").innerHTML = AREAS.map(ar => `<h2 style="font-size:1rem;margin:18px 0 8px">${AREA_NAME[ar]}</h2>` +
     TOPICS.filter(t=>t.area===ar).slice().sort((x,y)=>parseInt(x.item)-parseInt(y.item)).map(t => { const n = QS.filter(q=>q.tid===t.id).length; return `<div class="panel topic">
       <div class="row" style="justify-content:space-between"><h3>${t.item?`<span class="count">Item ${esc(t.item)} · </span>`:""}${esc(t.title)}</h3>
       ${n?`<button class="btn" data-train="${t.id}">Treinar (${n})</button>`:""}</div>
@@ -315,7 +330,7 @@ function renderStats(){
      <span>${o.ok} certas · ${o.bad} erradas · ${o.total} no banco</span>${barHtml(p,"background:"+colorFor(p,o.n))}</div>`;};
   const areaT=a=>Object.assign(tally(q=>q.area===a),{total:QS.filter(q=>q.area===a).length});
   $("#statsBox").innerHTML = card("Geral (no edital)", Object.assign(tally(q=>q.area!=="FORA"),{total:QS.filter(q=>q.area!=="FORA").length}), "var(--brand)") +
-    ["LP","LEG","ESP","FORA"].map(a=>card(AREA_NAME[a], areaT(a), `var(--${a})`)).join("");
+    AREAS.map(a=>card(AREA_NAME[a], areaT(a), `var(--${a})`)).join("");
   // evolução: blocos de 10 respostas em ordem cronológica
   const hist = QS.filter(q=>["right","wrong"].includes(status(q))).map(q=>({w:(S.when||{})[q.uid]||0, ok:status(q)==="right"})).sort((x,y)=>x.w-y.w);
   const blocks=[]; for(let i=0;i<hist.length;i+=10){ const b=hist.slice(i,i+10); blocks.push({p:pct(b.filter(x=>x.ok).length,b.length), n:b.length}); }
@@ -328,7 +343,7 @@ function renderStats(){
     return `<tr><td>${t.item?`<span class="count">Item ${esc(t.item)}</span><br>`:""}${esc(t.title)}</td><td class="num">${o.n}/${qs.length}</td>
       <td style="min-width:110px"><b style="color:${colorFor(p,o.n)}">${o.n?p+"%":"–"}</b>${barHtml(p,"background:"+colorFor(p,o.n))}</td>
       <td><button class="btn sm" data-train2="${t.id}">Treinar</button></td></tr>`; }).join("");
-  $("#topicStats").innerHTML = ["LP","LEG","ESP","FORA"].map(ar=>`<tr><th colspan="4" class="sect" style="border-left:4px solid var(--${ar})">${AREA_NAME[ar]}</th></tr><tr><th>Item do edital</th><th>Feitas</th><th>Acerto</th><th></th></tr>${rowsFor(ar)}`).join("");
+  $("#topicStats").innerHTML = AREAS.map(ar=>`<tr><th colspan="4" class="sect" style="border-left:4px solid var(--${ar})">${AREA_NAME[ar]}</th></tr><tr><th>Item do edital</th><th>Feitas</th><th>Acerto</th><th></th></tr>${rowsFor(ar)}`).join("");
   document.querySelectorAll("[data-train2]").forEach(b=>b.onclick=()=>trainTopic(b.dataset.train2));
   // pontos fracos
   const weak = TOPICS.map(t=>({t,o:tally(q=>q.tid===t.id)})).filter(x=>x.t.area!=="FORA" && x.o.n>=3 && pct(x.o.ok,x.o.n)<60).sort((x,y)=>pct(x.o.ok,x.o.n)-pct(y.o.ok,y.o.n));
@@ -338,6 +353,55 @@ function renderStats(){
   // por prova
   $("#examStats").innerHTML = `<tr><th>Prova</th><th>Feitas</th><th>Acerto</th></tr>`+EXAMS.map(e=>{const o=tally(q=>q.exam===e.id), n=QS.filter(q=>q.exam===e.id).length, p=pct(o.ok,o.n);
     return `<tr><td>${esc(e.banca)} · ${esc(e.orgao)} ${esc(e.ano)}</td><td class="num">${o.n}/${n}</td><td style="min-width:110px"><b style="color:${colorFor(p,o.n)}">${o.n?p+"%":"–"}</b>${barHtml(p,"background:"+colorFor(p,o.n))}</td></tr>`;}).join("");
+}
+// ---------- IFF ----------
+function iffItemsOf(s){ return IFF.itens.filter(it=>it.sem===s); }
+function iffQs(n){ return QS.filter(q=>q.iff===n); }
+function iffWeekHtml(s){
+  const its=iffItemsOf(s); if(!its.length) return "";
+  return `<p class="count" style="margin:8px 0 4px"><b>IFF (+1 h):</b> itens ${its.map(i=>i.n).join(", ")} do Anexo III</p><div class="row">${its.map(it=>{const n=iffQs(it.n).length;return `<button class="btn sm" data-iff="${it.n}" title="${esc(it.t)}">Item ${it.n}${n?` (${n})`:""}</button>`;}).join("")}</div>`;
+}
+function trainIff(n){
+  sel.topic.value=""; sel.exam.value=""; sel.banca.value=""; sel.status.value=""; sel.text.value="";
+  const ids=new Set(iffQs(n).map(q=>q.uid));
+  showTab("questoes"); list=QS.filter(q=>ids.has(q.uid)); pos=0; render();
+  $("#count").textContent += ` · IFF item ${n}`;
+}
+function iffProjected(){
+  const lp=tally(q=>q.area==="LP"), leg=tally(q=>q.area==="LEG"), esp=tally(q=>q.iff!=null && q.area!=="LP");
+  const cov=lp.n&&leg.n&&esp.n; const nota=Math.round((lp.n?lp.ok/lp.n:0)*30+(leg.n?leg.ok/leg.n:0)*30+(esp.n?esp.ok/esp.n:0)*60);
+  return {nota, cov, lp, leg, esp};
+}
+function renderIff(){
+  S.iffDone=S.iffDone||{};
+  const days=Math.ceil((new Date(IFF.prova).getTime()-Date.now())/DAY), pj=iffProjected(), ok=pj.nota>=60;
+  const T=id=>TOPICS.find(t=>t.id===id);
+  const today=dayStart(Date.now());
+  const datas=IFF.datas.map(x=>{const ini=new Date(x.d+"T00:00:00").getTime(), fim=new Date((x.ate||x.d)+"T23:59:59").getTime();
+    const st=Date.now()>fim?"passou":Date.now()>=ini?"agora":"futuro"; const falta=Math.ceil((ini-today)/DAY);
+    return `<li class="dt ${st}"><b>${fmt(x.d)}${x.ate?" a "+fmt(x.ate):""}</b> · ${esc(x.t)}<span class="count"> ${st==="agora"?"· ACONTECENDO AGORA":st==="futuro"?`· faltam ${falta} dia${falta>1?"s":""}`:"· encerrado"}</span><div class="count">${esc(x.obs||"")}</div></li>`;}).join("");
+  const rows=IFF.itens.map(it=>{const qs=iffQs(it.n), o=tally(q=>q.iff===it.n), p=pct(o.ok,o.n);
+    const rel=(it.rel||[]).map(T).filter(Boolean);
+    return `<tr id="iff-${it.n}"><td><input type="checkbox" data-iffdone="${it.n}" ${S.iffDone[it.n]?"checked":""} aria-label="Item ${it.n} estudado"></td>
+      <td class="num"><b>${it.n}</b><br><span class="count">sem. ${it.sem}</span></td>
+      <td>${esc(it.t)}
+        ${(it.laws||[]).length?`<div class="count">Leis e textos: ${it.laws.map(l=>`<a href="${esc(l.u)}" target="_blank" rel="noopener">${esc(l.t)}</a>`).join(" · ")}</div>`:""}
+        ${rel.length?`<div class="count">Já está no estudo do IF Sudeste: ${rel.map(t=>`<a href="#" data-train6="${t.id}">${esc(t.title.split(":")[0].slice(0,48))}</a>`).join(" · ")}</div>`:""}</td>
+      <td class="num">${qs.length?`${o.n}/${qs.length}<br><b style="color:${colorFor(p,o.n)}">${o.n?p+"%":"–"}</b>`:`<span class="count">0</span>`}</td>
+      <td>${qs.length?`<button class="btn sm" data-iff="${it.n}">Treinar</button>`:""}</td></tr>`;}).join("");
+  const gp=QS.filter(q=>q.area==="GP").length, nI=QS.filter(q=>q.iff!=null).length;
+  $("#iffBox").innerHTML=`
+    <div class="panel hero"><div><span class="count">Faltam</span><b class="big">${days>0?days:0}</b><span class="count">dias para a prova do IFF (04/04/2027, tarde)</span></div>
+      <div class="kpis"><div><b>${nI}</b><span>questões ligadas ao Anexo III</span></div><div><b>${pj.esp.n?pct(pj.esp.ok,pj.esp.n)+"%":"–"}</b><span>acerto nos itens</span></div><div><b style="color:${pj.cov?(ok?"var(--ok)":"var(--bad)"):"inherit"}">${pj.cov?pj.nota:"–"}</b><span>nota projetada /120</span></div></div></div>
+    <div class="panel"><p style="margin:0"><b>Cargo 402, Analista em Educação – Gestão Pública</b> (19 vagas, graduação em qualquer área). Prova AOCP: Português 15, Legislação 15 e Específicos 30, todas com peso 2; passa com 60 de 120. O TAE (411) é no mesmo turno, então só dá para fazer um dos dois.</p>
+      <p class="count" style="margin:6px 0 0">Nota projetada: seu % em Português × 30 + Legislação × 30 + questões ligadas aos itens do Anexo III × 60. O conteúdo de Português e Legislação do IFF ainda não foi conferido no edital; por enquanto vale o das outras provas.</p></div>
+    <div class="panel"><h3 class="h3">Datas do IFF</h3><ul class="dts">${datas}</ul></div>
+    <div class="panel tscroll"><h3 class="h3">Os 34 itens dos Conhecimentos Específicos</h3>
+      <p class="count">Marque o item quando estudar. "sem." é a semana do plano em que ele entra. ${gp?`${gp} questões de provas AOCP de Administrador estão na área Gestão Pública.`:"As questões AOCP de Administrador ainda estão sendo incluídas."}</p>
+      <table><tr><th></th><th>Item</th><th>Conteúdo e onde estudar</th><th>Feitas / acerto</th><th></th></tr>${rows}</table></div>`;
+  document.querySelectorAll("[data-iffdone]").forEach(c=>c.onchange=()=>{ if(c.checked) S.iffDone[c.dataset.iffdone]=1; else delete S.iffDone[c.dataset.iffdone]; save(); });
+  document.querySelectorAll("#iffBox [data-iff]").forEach(b=>b.onclick=()=>trainIff(+b.dataset.iff));
+  document.querySelectorAll("[data-train6]").forEach(a=>a.onclick=ev=>{ev.preventDefault();trainTopic(a.dataset.train6);});
 }
 function trainTopic(id){
   const t = TOPICS.find(x=>x.id===id);

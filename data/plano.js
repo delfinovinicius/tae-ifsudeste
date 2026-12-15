@@ -1,4 +1,4 @@
-// Plano de 14 semanas (6 h/semana: 4 h Específicos + 2 h Legislação) e datas do concurso.
+// Plano de 16 semanas: 1–14 IF Sudeste (6 h/semana: 4 h Específicos + 2 h Legislação) + 1 h de itens do IFF; 15–16 só IFF.
 window.PROVA = "2027-03-21T13:00:00-03:00";
 window.DATAS = [
   {d:"2026-12-21", ate:"2026-12-24", t:"Pedido de isenção da taxa", obs:"Só nesses 4 dias, no site do Instituto Access."},
@@ -20,5 +20,7 @@ window.PLANO = [
  {s:11,ini:"2027-02-22", fim:"2027-02-28", esp:"Simulado 1: prova UFFS 2026 inteira (mesma estrutura)", leg:"Revisão dos erros", itens:[], sim:"ACCESS-UFFS-2026"},
  {s:12,ini:"2027-03-01", fim:"2027-03-07", esp:"Revisão dos itens com mais erros", leg:"Revisão dos erros", itens:[]},
  {s:13,ini:"2027-03-08", fim:"2027-03-14", esp:"Simulado 2: prova UFAC 2025 (só as partes do edital)", leg:"Português: crase, regência, pontuação", itens:["lp2"], sim:"ACCESS-UFAC-2025"},
- {s:14,ini:"2027-03-15", fim:"2027-03-20", esp:"Revisão leve: LDB, Lei 12.711, DCN da EPT", leg:"Revisão leve das leis", itens:["e2","e25","e16"]}
+ {s:14,ini:"2027-03-15", fim:"2027-03-20", esp:"Revisão leve: LDB, Lei 12.711, DCN da EPT", leg:"Revisão leve das leis", itens:["e2","e25","e16"]},
+ {s:15,ini:"2027-03-22", fim:"2027-03-28", iffOnly:true, esp:"IFF: orçamento público e Lei 4.320, governança (TCU) e gestão de riscos, compras e contratos", leg:"IFF: Legislação e Português (15 questões cada, peso 2)", itens:["leg6d","leg6b"]},
+ {s:16,ini:"2027-03-29", fim:"2027-04-03", iffOnly:true, esp:"IFF: revisão dos itens com mais erros e simulado com uma prova AOCP de Administrador inteira", leg:"IFF: revisão leve", itens:[]}
 ];
