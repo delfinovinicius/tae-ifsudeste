@@ -5,7 +5,9 @@ const EX = Object.fromEntries(EXAMS.map(e => [e.id, e]));
 const AREA_NAME = {LP:"Português", LEG:"Legislação", ESP:"Específicos", GP:"Gestão Pública (IFF)", FORA:"Fora do edital"};
 const IFF = window.IFF || {itens:[], datas:[]};
 // tópicos da área GP = itens do Anexo III do IFF (cargo 402)
-IFF.itens.forEach(it => TOPICS.push({id:"g"+it.n, area:"GP", item:String(it.n), title:it.t, re:/$^/, laws:it.laws||[], mats:[], videos:[]}));
+const IFFM = window.IFF_MIDIA || {};
+IFF.itens.forEach(it => { const m = IFFM[it.n] || {}; it.foco = m.foco || ""; it.vids = m.vids || []; it.mats = m.mats || [];
+  TOPICS.push({id:"g"+it.n, area:"GP", item:String(it.n), title:it.t, re:/$^/, laws:it.laws||[], mats:it.mats, videos:it.vids}); });
 TOPICS.push({id:"g0", area:"GP", item:"", title:"Gestão pública: outros assuntos de administração", re:/./, laws:[], mats:[], videos:[]});
 const AREAS = ["LP","LEG","ESP","GP","FORA"];
 const $ = s => document.querySelector(s);
@@ -386,6 +388,9 @@ function renderIff(){
       <td class="num"><b>${it.n}</b><br><span class="count">sem. ${it.sem}</span></td>
       <td>${esc(it.t)}
         ${(it.laws||[]).length?`<div class="count">Leis e textos: ${it.laws.map(l=>`<a href="${esc(l.u)}" target="_blank" rel="noopener">${esc(l.t)}</a>`).join(" · ")}</div>`:""}
+        ${it.foco?`<div class="count" style="margin-top:4px"><b>O que a AOCP cobra:</b> ${esc(it.foco)}</div>`:""}
+        ${it.vids.length?`<div class="count">Vídeos: ${it.vids.map(l=>`<a href="${esc(l.u)}" target="_blank" rel="noopener">${esc(l.t)}</a>`).join(" · ")}</div>`:""}
+        ${it.mats.length?`<div class="count">Materiais grátis: ${it.mats.map(l=>`<a href="${esc(l.u)}" target="_blank" rel="noopener">${esc(l.t)}</a>`).join(" · ")}</div>`:""}
         ${rel.length?`<div class="count">Já está no estudo do IF Sudeste: ${rel.map(t=>`<a href="#" data-train6="${t.id}">${esc(t.title.split(":")[0].slice(0,48))}</a>`).join(" · ")}</div>`:""}</td>
       <td class="num">${qs.length?`${o.n}/${qs.length}<br><b style="color:${colorFor(p,o.n)}">${o.n?p+"%":"–"}</b>`:`<span class="count">0</span>`}</td>
       <td>${qs.length?`<button class="btn sm" data-iff="${it.n}">Treinar</button>`:""}</td></tr>`;}).join("");
